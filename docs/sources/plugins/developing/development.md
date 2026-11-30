@@ -58,6 +58,34 @@ export {
 };
 ```
 
+### Angular dependency injection
+
+Grafana instantiates plugin controllers through Angular. If your controller
+uses injected services, add an `@ngInject` annotation immediately before the
+constructor so your build step can preserve dependency names before JavaScript is
+minified. Grafana's own build runs `ngAnnotate` before bundling the built-in
+plugins; external plugin build scripts should do the same, or use another
+Angular-safe injection form.
+
+```javascript
+import {MetricsPanelCtrl} from 'app/plugins/sdk';
+
+export class ExamplePanelCtrl extends MetricsPanelCtrl {
+  static templateUrl = 'module.html';
+
+  /** @ngInject */
+  constructor($scope, $injector, backendSrv) {
+    super($scope, $injector);
+    this.backendSrv = backendSrv;
+  }
+}
+```
+
+Keep `$scope` and `$injector` as the first constructor parameters and pass them
+to `super($scope, $injector)`. Without an injection annotation, a plugin can work
+from unminified source but fail in an optimized build because Angular sees
+minified parameter names instead of services such as `backendSrv`.
+
 The module class is also where css for the dark and light themes is imported:
 
 ```javascript
