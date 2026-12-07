@@ -265,7 +265,19 @@ options are `Admin` and `Editor` and `Read Only Editor`. e.g. :
 
 ### disable_login_form
 
-Set to true to disable (hide) the login form, useful if you use OAuth, defaults to false.
+Set to `true` to disable the username and password login form. This is useful
+when Grafana users authenticate through OAuth or another external system.
+Defaults to `false`.
+
+When enabled:
+
+- The login page hides the username/password form and password recovery link.
+  Configured OAuth buttons are still shown.
+- Username/password login requests to `/login` are rejected.
+- Email and username fields on the user profile page are read-only, because
+  login details are expected to be managed outside Grafana.
+- Organization admins can add existing Grafana users to an organization, but
+  cannot create invite links for users that do not already exist.
 
 ### disable_signout_menu
 
