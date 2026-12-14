@@ -23,9 +23,9 @@ You can configure Dashboard Templating by clicking the dropdown cog on the top o
 
 ## Variable types
 
-There are three different types of Template variables: query, custom, and interval.
-
-They can all be used to create dynamic variables that you can use throughout the Dashboard, but they differ in how they get the data for their values.
+Template variables can be used throughout the dashboard, including panel queries,
+panel titles, row titles, and dashboard links. The variable type controls where
+the values come from and which selection options are available.
 
 
 ### Query
@@ -37,6 +37,11 @@ Query is the most common type of Template variable. Use the `Query` template typ
 For example a query like `prod.servers.*` will fill the variable with all possible values that exists in that wildcard position (in the case of the Graphite Data Source).
 
 You can even create nested variables that use other variables in their definition. For example `apps.$app.servers.*` uses the variable $app in its own query definition.
+
+Query variables can be refreshed on dashboard load or on time range changes. A
+regular expression can filter or capture values from the data source response,
+and the sort option controls the order shown in the variable dropdown. If the
+query returns no values, Grafana adds a `None` option.
 
 You can utilize the special ** All ** value to allow the Dashboard user to query for every single Query variable returned. Grafana will automatically translate ** All ** into the appropriate format for your Data Source.
 
@@ -73,11 +78,59 @@ Use the `Interval` type to create Template variables around time ranges (eg. `1m
 
 Use the `Custom` type to manually create Template variables around explicit values that are hard-coded into the Dashboard, and not dependent on any Data Source. You can specify multiple Custom Template values by separating them with a comma.
 
+Custom variables support the same Multi-value and Include All selection options
+as query variables. Use them when the set of values is known ahead of time, such
+as a fixed list of environments or data center names.
+
+### Constant
+
+Use the `Constant` type to define a hidden value that is saved with the
+dashboard. Constants are useful for shared dashboards that need a metric prefix,
+namespace, or other imported value that should not be changed from the dashboard
+dropdown. Grafana trims the configured value and stores it as the variable's
+current value.
+
+### Datasource
+
+Use the `Datasource` type to let a dashboard switch between data source
+instances of the same plugin type. Select the data source type, such as
+Graphite or Elasticsearch, and optionally add an instance name regular
+expression to limit the dropdown to matching data source names.
+
+Datasource variables list metric-capable data sources of the selected type. If
+the default data source uses that type, the `default` alias is included as an
+option. They do not list other datasource variables, and they do not have
+Multi-value or Include All options. A panel can still use a datasource variable
+by setting its data source to `$variable_name`; Grafana resolves that variable
+before loading the data source.
+
+### Ad hoc filters
+
+Use the `Ad hoc filters` type to add key/value filters from the dashboard
+without editing each panel query. Select a data source when creating the
+variable. Grafana applies the filters automatically to all queries that target
+that same data source.
+
+Ad hoc filters require data source support for tag keys and tag values. In this
+version, Elasticsearch and InfluxDB implement that support. The filters are
+stored in URLs as `key|operator|value`, so shared links can preserve the active
+filters.
+
 ##  Repeating Panels and Repeating Rows
 
 Template Variables can be very useful to dynamically change what you're visualizing on a given panel. Sometimes, you might want to create entire new Panels (or Rows) based on what Template Variables have been selected. This is now possible in Grafana 2.1.
 
-Once you've got your Template variables (of any type) configured the way you'd like, check out the Repeating Panels and Repeating Row documentation
+Repeating panels and repeating rows use the selected variable options to clone
+the source panel or row. When `All` is selected, Grafana repeats once for each
+concrete option except the `All` option itself. Each clone gets a scoped
+variable value, so panel queries, titles, descriptions, and links resolve to the
+clone-specific value.
+
+Use a query or custom variable when you need multiple selected values, the
+Include All option, or a repeated panel or row for each value. Datasource,
+constant, interval, and ad hoc filter variables do not expose Multi-value or
+Include All controls, so they are intended for interpolation and filtering
+rather than driving repeats.
 
 ## Screencast - Templated Graphite Queries
 
