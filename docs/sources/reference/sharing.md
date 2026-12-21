@@ -33,8 +33,35 @@ after a certain time period.
 ## Share Panel
 Click a panel title to open the panel menu, then click share in the panel menu to open the Share Panel dialog. Here you
 have access to a link that will take you to exactly this panel with the current time range and selected template variables.
-You also get a link to service side rendered PNG of the panel. Useful if you want to share an image of the panel.
-Please note that for OSX and Windows, you will need to ensure that a `phantomjs` binary is available under `vendor/phantomjs/phantomjs`. For Linux, a `phantomjs` binary is included - however, you should ensure that any requisite libraries (e.g. libfontconfig) are available.
+The link includes the dashboard `orgId`, the current `from` and `to` values when **Current time range** is enabled,
+and any selected template variables when **Template variables** is enabled. Panel links also add `panelId` and
+`fullscreen` so that the link opens the dashboard focused on the selected panel.
+
+The **Theme** option can force the shared link to use `dark` or `light`. Leave it set to `current` if you want the
+viewer to use their selected theme.
+
+### Direct link rendered image
+
+Panel sharing also includes a **Direct link rendered image** link. This creates a server-side PNG render URL by changing
+the panel URL from `/dashboard/` to `/render/dashboard-solo/`. The render URL keeps the selected time range, `orgId`,
+template variables, theme, and `panelId`, but removes dashboard-only view state such as `fullscreen` and `edit`.
+By default the generated image URL asks Grafana to render the panel at `1000` pixels wide and `500` pixels high and
+passes the browser timezone offset with the `tz` query parameter.
+
+Grafana serves rendered images through the `/render/*` route. That route requires a signed-in user, then launches
+PhantomJS locally to render the dashboard-solo page and return an `image/png` response. The backend also accepts
+`width`, `height`, `timeout`, and `tz` query parameters; if `timeout` is not supplied it defaults to `30` seconds for
+the API request and falls back to `15` seconds if the value cannot be parsed by the renderer.
+
+Rendered images are useful for chat, email, or runbook links where an image is easier to consume than an interactive
+dashboard. If rendering fails, check these common causes:
+
+- On OSX and Windows, ensure that a PhantomJS executable exists under `vendor/phantomjs` (`phantomjs.exe` on Windows).
+  For Linux, Grafana includes a PhantomJS binary.
+- Ensure that required font packages, such as `libfontconfig`, are installed. Missing fonts can cause rendered images
+  to miss text.
+- The renderer calls the local Grafana server using the configured protocol and HTTP port. If `http_addr` is set, the
+  renderer uses that address; otherwise it uses `localhost`.
 
 ### Embed Panel
 You can embed a panel using an iframe on another web site. This tab will show you the html that you need to use.
